@@ -1,0 +1,132 @@
+!DOCTYPE html>
+<html>
+<head>
+<title>An Escape</title>
+<style>
+body { margin:0; font-family:Arial; background:black; color:white; text-align:center;}
+canvas { background:#111; display:none; margin:auto; border:2px solid white;}
+button { padding:12px 20px; margin:10px; font-size:18px;}
+.menu { margin-top:80px; }
+</style>
+</head>
+<body>
+
+<h1 id="title">AN ESCAPE</h1>
+
+<div id="menu" class="menu">
+<button onclick="showChapters()">PLAY</button>
+<button onclick="alert('Shop coming soon!')">SHOP</button>
+<button onclick="alert('Avatar Shop coming soon!')">AVATAR SHOP</button>
+</div>
+
+<div id="chapters" style="display:none">
+<h2>Vote Chapter</h2>
+<button onclick="startGame()">House</button>
+<button onclick="startGame()">Hospital</button>
+<button onclick="startGame()">Campsite</button>
+<button onclick="startGame()">Nursery</button>
+<button onclick="startGame()">Playground</button>
+</div>
+
+<canvas id="game" width="900" height="500"></canvas>
+
+<script>
+let canvas = document.getElementById("game");
+let ctx = canvas.getContext("2d");
+
+let player = {x:50,y:50,size:20,speed:3};
+let animatronic = {x:800,y:400,size:25,speed:1.6};
+let keys = [{x:200,y:200},{x:600,y:100},{x:400,y:350}];
+let door = {x:850,y:220,w:30,h:80};
+let coins = 0;
+let collected = 0;
+let gameRunning = false;
+
+let keysPressed = {};
+
+document.addEventListener("keydown",e=>keysPressed[e.key]=true);
+document.addEventListener("keyup",e=>keysPressed[e.key]=false);
+
+function showChapters(){
+document.getElementById("menu").style.display="none";
+document.getElementById("chapters").style.display="block";
+}
+
+function startGame(){
+document.getElementById("chapters").style.display="none";
+document.getElementById("title").style.display="none";
+canvas.style.display="block";
+gameRunning=true;
+loop();
+}
+
+function movePlayer(){
+if(keysPressed["w"]) player.y-=player.speed;
+if(keysPressed["s"]) player.y+=player.speed;
+if(keysPressed["a"]) player.x-=player.speed;
+if(keysPressed["d"]) player.x+=player.speed;
+}
+
+function moveAnimatronic(){
+let dx = player.x - animatronic.x;
+let dy = player.y - animatronic.y;
+let dist = Math.sqrt(dx*dx + dy*dy);
+animatronic.x += dx/dist * animatronic.speed;
+animatronic.y += dy/dist * animatronic.speed;
+}
+
+function checkCollisions(){
+keys.forEach((k,i)=>{
+if(Math.abs(player.x-k.x)<20 && Math.abs(player.y-k.y)<20){
+keys.splice(i,1);
+collected++;
+}
+});
+
+if(Math.abs(player.x-animatronic.x)<20 && Math.abs(player.y-animatronic.y)<20){
+alert("JUMPSCARE! You were caught!");
+location.reload();
+}
+
+if(collected==3 &&
+player.x>door.x && player.y>door.y &&
+player.y<door.y+door.h){
+coins+=50;
+alert("YOU ESCAPED! Coins: "+coins);
+location.reload();
+}
+}
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="cyan";
+ctx.fillRect(player.x,player.y,player.size,player.size);
+
+ctx.fillStyle="red";
+ctx.fillRect(animatronic.x,animatronic.y,animatronic.size,animatronic.size);
+
+ctx.fillStyle="yellow";
+keys.forEach(k=>ctx.fillRect(k.x,k.y,15,15));
+
+ctx.fillStyle="green";
+ctx.fillRect(door.x,door.y,door.w,door.h);
+
+ctx.fillStyle="white";
+ctx.fillText("Keys: "+collected+"/3",10,20);
+}
+
+function loop(){
+if(!gameRunning) return;
+movePlayer();
+moveAnimatronic();
+checkCollisions();
+draw();
+requestAnimationFrame(loop);
+}
+</script>
+
+<p>WASD to move. Collect keys and escape the green door!</p>
+
+</body>
+</html>
